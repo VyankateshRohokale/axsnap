@@ -136,7 +136,7 @@ func cmdApps() {
     printJSON(apps)
 }
 
-func cmdSnapshot(app query: String, interactiveOnly: Bool) {
+func cmdSnapshot(app query: String, interactiveOnly: Bool, includeMenus: Bool) {
     requireTrust()
     let app = findApp(query)
     let root = AXUIElementCreateApplication(app.processIdentifier)
@@ -148,6 +148,7 @@ func cmdSnapshot(app query: String, interactiveOnly: Bool) {
         guard depth <= maxDepth, visited < maxNodes else { return }
         visited += 1
         let role = stringAttribute(element, kAXRoleAttribute) ?? "AXUnknown"
+        if role == "AXMenuBar" && !includeMenus { return }
         let name = label(of: element)
         if !interactiveOnly || interactiveRoles.contains(role) {
             let ref = "@e\(entries.count + 1)"
@@ -199,7 +200,7 @@ func usage() -> Never {
 
       axsnap status                         show whether Accessibility permission is granted
       axsnap apps                           list running apps
-      axsnap snapshot --app NAME [-i]       print the UI tree (-i: only interactive elements)
+      axsnap snapshot --app NAME [-i]       print the UI tree (-i: only interactive; --menus: include menu bar)
       axsnap click @e3                      press an element from the last snapshot
       axsnap type @e2 "text"                set a text field's value (never password fields)
     """)
@@ -217,8 +218,8 @@ case "status":
 case "apps":
     cmdApps()
 case "snapshot":
-    guard let i = args.firstIndex(of: "--app"), i + 1 < args.count else { fail("usage: axsnap snapshot --app NAME [-i]") }
-    cmdSnapshot(app: args[i + 1], interactiveOnly: args.contains("-i"))
+    guard let i = args.firstIndex(of: "--app"), i + 1 < args.count else { fail("usage: axsnap snapshot --app NAME [-i] [--menus]") }
+    cmdSnapshot(app: args[i + 1], interactiveOnly: args.contains("-i"), includeMenus: args.contains("--menus"))
 case "click":
     guard args.count == 2 else { fail("usage: axsnap click @eN") }
     cmdClick(ref: args[1])

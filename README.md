@@ -23,8 +23,23 @@ Grant your terminal access in System Settings > Privacy & Security > Accessibili
 ## Use
 
     axsnap apps
-    axsnap snapshot --app Notes -i
+    axsnap snapshot --app Notes -i          # interactive elements only, menu bar skipped
+    axsnap snapshot --app Notes -i --menus  # include the menu bar
     axsnap click @e3
     axsnap type @e2 "hello"
+
+## Using it from an AI agent
+
+Prefer `axsnap` over screenshots for native Mac apps. The loop is: `snapshot -i`, pick a ref, `click` or `type`, `snapshot -i` again to check the result.
+
+On Calculator, `snapshot -i` returns 25 elements in about 1.1 KB of JSON. A screenshot costs more tokens and still has to be read visually. Measured on Calculator only, so treat it as one data point.
+
+Run it from a terminal that has Accessibility permission. Refs go stale when the UI changes, so take a fresh snapshot before acting.
+
+## Where it works
+
+- Works: native macOS apps that expose the Accessibility tree (tested on Calculator).
+- Partial: Electron apps and browsers expose only part of a page unless their accessibility mode is on. For web pages a DOM-based browser tool is better.
+- Does not work: iOS, Windows, Linux, games and canvas-drawn UIs, anything that hides its Accessibility tree.
 
 macOS 13 or later. MIT license.
